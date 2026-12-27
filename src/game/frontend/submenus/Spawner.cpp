@@ -5,6 +5,7 @@
 #include "core/commands/Commands.hpp"
 #include "core/commands/HotkeySystem.hpp"
 #include "core/commands/LoopedCommand.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/NativeHooks.hpp"
 #include "game/backend/ScriptMgr.hpp"
@@ -153,22 +154,22 @@ namespace YimMenu::Submenus
 
 		// posse section
 		ImGui::PushFont(Menu::Font::g_ChildTitleFont);
-		ImGui::Text("Posse");
+		ImGui::TextUnformatted(TR("Posse").c_str());
 		ImGui::PopFont();
 		ImGui::Separator();
 		ImGui::Spacing();
-		ImGui::Text("(empty)");
+		ImGui::TextUnformatted(TR("(empty)").c_str());
 		ImGui::Spacing();
 
 		// database operation section
 		ImGui::PushFont(Menu::Font::g_ChildTitleFont);
-		ImGui::Text("Database Operation");
+		ImGui::TextUnformatted(TR("Database Operation").c_str());
 		ImGui::PopFont();
 		ImGui::Separator();
 		ImGui::Spacing();
 
 		// database operation buttons
-		if (ImGui::Button("Clear"))
+		if (ImGui::Button(TR_ID("Clear").c_str()))
 		{
 			// completely release ownership and let them behave like regular ambient NPCs
 			FiberPool::Push([] {
@@ -215,7 +216,7 @@ namespace YimMenu::Submenus
 			});
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Delete All"))
+		if (ImGui::Button(TR_ID("Delete All").c_str()))
 		{
 			// identical behavior to Cleanup Peds: delete every tracked ped and their mounts
 			FiberPool::Push([] {
@@ -240,7 +241,7 @@ namespace YimMenu::Submenus
 			});
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Delete Dead"))
+		if (ImGui::Button(TR_ID("Delete Dead").c_str()))
 		{
 			// same as Cleanup Peds but only for peds that are dead
 			FiberPool::Push([] {
@@ -270,7 +271,7 @@ namespace YimMenu::Submenus
 		}
 
 		// list of spawned peds
-		ImGui::Text("Spawned Peds:");
+		ImGui::TextUnformatted(TR("Spawned Peds:").c_str());
 
 		// clean up invalid peds first
 		for (auto it = g_SpawnedPeds.begin(); it != g_SpawnedPeds.end();)
@@ -288,7 +289,7 @@ namespace YimMenu::Submenus
 		// display the list of valid spawned peds
 		if (g_SpawnedPeds.empty())
 		{
-			ImGui::Text("No peds spawned");
+			ImGui::TextUnformatted(TR("No peds spawned").c_str());
 		}
 		else
 		{
@@ -409,11 +410,11 @@ namespace YimMenu::Submenus
 			if (showGenderSelection)
 			{
 				ImGui::SameLine();
-				ImGui::Text("Gender:");
+				ImGui::TextUnformatted(TR("Gender:").c_str());
 				ImGui::SameLine();
-				ImGui::RadioButton("Male", &g_HorseGender, 0);
+				ImGui::RadioButton(TR_ID("Male").c_str(), &g_HorseGender, 0);
 				ImGui::SameLine();
-				ImGui::RadioButton("Female", &g_HorseGender, 1);
+				ImGui::RadioButton(TR_ID("Female").c_str(), &g_HorseGender, 1);
 			}
 
 			// set model checkbox aligned to the very right
@@ -424,17 +425,17 @@ namespace YimMenu::Submenus
 			{
 				ImGui::SetCursorPosX(targetX);
 			}
-			ImGui::Checkbox("Set Model", &g_SetModelMode);
+			ImGui::Checkbox(TR_ID("Set Model").c_str(), &g_SetModelMode);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("When checked, clicking spawn buttons will change your player model instead of spawning");
+				ImGui::SetTooltip("%s", TR("When checked, clicking spawn buttons will change your player model instead of spawning").c_str());
 
 			if (searchBuffer.empty())
 			{
-				ImGui::Text("Total: %d items", totalItems);
+				ImGui::Text("%s: %d", TR("Total").c_str(), totalItems);
 			}
 			else
 			{
-				ImGui::Text("Found: %d items", visibleItems);
+				ImGui::Text("%s: %d", TR("Found").c_str(), visibleItems);
 			}
 
 			ImGui::Spacing();
@@ -5156,7 +5157,7 @@ namespace YimMenu::Submenus
 		}
 
 		// ped database button at the top
-		if (ImGui::Button("Ped Database", ImVec2(120, 30)))
+		if (ImGui::Button(TR_ID("Ped Database").c_str(), ImVec2(120, 30)))
 		{
 			g_InPedDatabase = true;
 		}
@@ -5165,54 +5166,54 @@ namespace YimMenu::Submenus
 
 		// spawner settings section
 		ImGui::PushFont(Menu::Font::g_ChildTitleFont);
-		ImGui::Text("Spawner Settings");
+		ImGui::TextUnformatted(TR("Spawner Settings").c_str());
 		ImGui::PopFont();
 		ImGui::Separator();
 		ImGui::Spacing();
 
 		// spawner settings using global variables
-		ImGui::Checkbox("Bypass Relationship", &g_BypassRelationship);
-		ImGui::Checkbox("Spawn Dead", &g_Dead);
-		ImGui::Checkbox("Sedated", &g_Sedated);
-		ImGui::Checkbox("Invisible", &g_Invis);
-		ImGui::Checkbox("GodMode", &g_Godmode);
-		ImGui::Checkbox("Frozen", &g_Freeze);
-		ImGui::Checkbox("Armed", &g_Armed);
-		ImGui::Checkbox("Companion", &g_Companion);
+		ImGui::Checkbox(TR_ID("Bypass Relationship").c_str(), &g_BypassRelationship);
+		ImGui::Checkbox(TR_ID("Spawn Dead").c_str(), &g_Dead);
+		ImGui::Checkbox(TR_ID("Sedated").c_str(), &g_Sedated);
+		ImGui::Checkbox(TR_ID("Invisible").c_str(), &g_Invis);
+		ImGui::Checkbox(TR_ID("GodMode").c_str(), &g_Godmode);
+		ImGui::Checkbox(TR_ID("Frozen").c_str(), &g_Freeze);
+		ImGui::Checkbox(TR_ID("Armed").c_str(), &g_Armed);
+		ImGui::Checkbox(TR_ID("Companion").c_str(), &g_Companion);
 
 		// scale input field instead of slider
 		ImGui::SetNextItemWidth(150);
-		ImGui::InputFloat("Scale", &g_Scale, 0.1f, 1.0f, "%.3f");
+		ImGui::InputFloat(TR_ID("Scale").c_str(), &g_Scale, 0.1f, 1.0f, "%.3f");
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("ped scale multiplier (1.000 = normal size)");
+			ImGui::SetTooltip("%s", TR("ped scale multiplier (1.000 = normal size)").c_str());
 
 		// variation input field
 		ImGui::SetNextItemWidth(150);
-		ImGui::InputInt("Variation", &g_Variation);
+		ImGui::InputInt(TR_ID("Variation").c_str(), &g_Variation);
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("outfit variation number (0 = random/default)");
+			ImGui::SetTooltip("%s", TR("outfit variation number (0 = random/default)").c_str());
 
 		ImGui::Spacing();
 		ImGui::Separator();
 		ImGui::Spacing();
 
 		// category buttons
-		if (ImGui::Button("Humans", ImVec2(120, 30)))
+		if (ImGui::Button(TR_ID("Humans").c_str(), ImVec2(120, 30)))
 		{
 			g_InHumans = true;
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Horses", ImVec2(120, 30)))
+		if (ImGui::Button(TR_ID("Horses").c_str(), ImVec2(120, 30)))
 		{
 			g_InHorses = true;
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Animals", ImVec2(120, 30)))
+		if (ImGui::Button(TR_ID("Animals").c_str(), ImVec2(120, 30)))
 		{
 			g_InAnimals = true;
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Fishes", ImVec2(120, 30)))
+		if (ImGui::Button(TR_ID("Fishes").c_str(), ImVec2(120, 30)))
 		{
 			g_InFishes = true;
 		}
@@ -5223,7 +5224,7 @@ namespace YimMenu::Submenus
 		InputTextWithHint("##pedmodel", "Search All Peds", &g_PedModelBuffer, ImGuiInputTextFlags_CallbackCompletion, nullptr, PedSpawnerInputCallback)
 		    .Draw();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Search across Animals, Horses, Humans, and Fishes - Press Tab to auto fill");
+			ImGui::SetTooltip("%s", TR("Search across Animals, Horses, Humans, and Fishes - Press Tab to auto fill").c_str());
 
 		// unified search results dropdown
 		if (!g_PedModelBuffer.empty() && !IsPedModelInList(g_PedModelBuffer))
@@ -5542,13 +5543,13 @@ namespace YimMenu::Submenus
 		ImGui::Spacing();
 
 		// action buttons
-		if (ImGui::Button("Spawn"))
+		if (ImGui::Button(TR_ID("Spawn").c_str()))
 		{
 			// main spawn button always spawns a ped, not affected by set model checkbox
 			SpawnPed(g_PedModelBuffer, g_Variation, true); // true = give weapon if armed is enabled
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Set Model"))
+		if (ImGui::Button(TR_ID("Set Model").c_str()))
 		{
 			FiberPool::Push([] {
 				auto model = Joaat(g_PedModelBuffer);
@@ -5584,7 +5585,7 @@ namespace YimMenu::Submenus
 			});
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Story Gang"))
+		if (ImGui::Button(TR_ID("Story Gang").c_str()))
 		{
 			// story gang members with their specific variations
 			struct StoryGangMember
@@ -5619,7 +5620,7 @@ namespace YimMenu::Submenus
 			}
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Cleanup Peds"))
+		if (ImGui::Button(TR_ID("Cleanup Peds").c_str()))
 		{
 			FiberPool::Push([] {
 				for (auto it = g_SpawnedPeds.begin(); it != g_SpawnedPeds.end();)

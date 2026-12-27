@@ -1,4 +1,5 @@
 #include "Items.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/features/Features.hpp"
 #include "misc/cpp/imgui_stdlib.h"
 
@@ -17,7 +18,7 @@ namespace YimMenu
 
 	void InputTextWithHint::Draw()
 	{
-		if (ImGui::InputTextWithHint(m_Id.data(), m_Hint.data(), m_Buf, m_Flags, m_ImGuiInputTextCallback))
+		if (ImGui::InputTextWithHint(TR_ID(m_Id).c_str(), TR(m_Hint).c_str(), m_Buf, m_Flags, m_ImGuiInputTextCallback))
 			;
 		{
 			if (m_Callback != nullptr)

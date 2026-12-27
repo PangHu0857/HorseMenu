@@ -1,6 +1,8 @@
 #include "Menu.hpp"
 
 #include "core/commands/Commands.hpp"
+#include "core/filemgr/FileMgr.hpp"
+#include "core/frontend/Translator.hpp"
 #include "core/frontend/manager/UIManager.hpp"
 #include "core/renderer/Renderer.hpp"
 #include "game/backend/FiberPool.hpp"
@@ -45,7 +47,7 @@ namespace YimMenu
 			    if (ImGui::Begin("Terminus", nullptr, ImGuiWindowFlags_NoDecoration))
 			    {
 				    //ImGui::BeginDisabled(*Pointers.IsSessionStarted);
-				    if (ImGui::Button("Unload", ImVec2(120, 0)))
+				    if (ImGui::Button(TR_ID("Unload").c_str(), ImVec2(120, 0)))
 				    {
 					    if (ScriptMgr::CanTick())
 					    {
@@ -132,10 +134,70 @@ namespace YimMenu
 		ImFontConfig FontCfg{};
 		FontCfg.FontDataOwnedByAtlas = false;
 
+		// Locate a Traditional Chinese font (custom font.ttf/font.otf in %APPDATA%\HorseMenu takes priority)
+		std::string cjkFontPath;
+		auto customTtf = FileMgr::GetProjectFile("./font.ttf").Path();
+		auto customOtf = FileMgr::GetProjectFile("./font.otf").Path();
+		if (std::filesystem::exists(customTtf))
+			cjkFontPath = customTtf.string();
+		else if (std::filesystem::exists(customOtf))
+			cjkFontPath = customOtf.string();
+		else
+		{
+			static const char* kSystemFonts[] = {
+			    "C:\\Windows\\Fonts\\msjh.ttc",
+			    "C:\\Windows\\Fonts\\msjhl.ttc",
+			    "C:\\Windows\\Fonts\\mingliu.ttc",
+			    "C:\\Windows\\Fonts\\msyh.ttc",
+			    "C:\\Windows\\Fonts\\simhei.ttf",
+			};
+			for (const char* path : kSystemFonts)
+			{
+				if (std::filesystem::exists(path))
+				{
+					cjkFontPath = path;
+					break;
+				}
+			}
+		}
+
+		// Build compact CJK glyph ranges for secondary fonts (titles/chat) while keeping full Chinese for primary menu fonts
+		static ImVector<ImWchar> s_CompactCjkRanges;
+		if (s_CompactCjkRanges.empty())
+		{
+			ImFontGlyphRangesBuilder builder;
+			builder.AddRanges(IO.Fonts->GetGlyphRangesDefault());
+			builder.AddRanges(IO.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+			builder.AddText("繁體中文設定載入重新翻譯選單功能開關玩家馬匹載具傳送世界恢復除錯防護熱鍵語系儲存刪除搜尋關閉確認取消，。、；：「」『』（）【】！？—…～·");
+			auto loadedText = Translator::GetAllLoadedText();
+			if (!loadedText.empty())
+				builder.AddText(loadedText.c_str());
+			builder.BuildRanges(&s_CompactCjkRanges);
+		}
+
+		auto mergeCjk = [&](float size, const ImWchar* ranges) {
+			if (cjkFontPath.empty())
+				return;
+			ImFontConfig mergeCfg{};
+			mergeCfg.MergeMode   = true;
+			mergeCfg.PixelSnapH  = true;
+			mergeCfg.OversampleH = 1;
+			mergeCfg.OversampleV = 1;
+			IO.Fonts->AddFontFromFileTTF(cjkFontPath.c_str(), size, &mergeCfg, ranges);
+		};
+
 		Menu::Font::g_DefaultFont = IO.Fonts->AddFontFromMemoryTTF(const_cast<std::uint8_t*>(Fonts::MainFont), sizeof(Fonts::MainFont), Menu::Font::g_DefaultFontSize, &FontCfg);
+		mergeCjk(Menu::Font::g_DefaultFontSize, IO.Fonts->GetGlyphRangesChineseFull());
+
 		Menu::Font::g_OptionsFont = IO.Fonts->AddFontFromMemoryTTF(const_cast<std::uint8_t*>(Fonts::MainFont), sizeof(Fonts::MainFont), Menu::Font::g_OptionsFontSize, &FontCfg);
+		mergeCjk(Menu::Font::g_OptionsFontSize, IO.Fonts->GetGlyphRangesChineseFull());
+
 		Menu::Font::g_ChildTitleFont = IO.Fonts->AddFontFromMemoryTTF(const_cast<std::uint8_t*>(Fonts::MainFont), sizeof(Fonts::MainFont), Menu::Font::g_ChildTitleFontSize, &FontCfg);
+		mergeCjk(Menu::Font::g_ChildTitleFontSize, s_CompactCjkRanges.Data);
+
 		Menu::Font::g_ChatFont = IO.Fonts->AddFontFromMemoryTTF(const_cast<std::uint8_t*>(Fonts::MainFont), sizeof(Fonts::MainFont), Menu::Font::g_ChatFontSize, &FontCfg);
+		mergeCjk(Menu::Font::g_ChatFontSize, s_CompactCjkRanges.Data);
+
 		Menu::Font::g_OverlayFont = IO.Fonts->AddFontFromMemoryTTF(const_cast<std::uint8_t*>(Fonts::MainFont), sizeof(Fonts::MainFont), Menu::Font::g_OverlayFontSize, &FontCfg);
 		UIManager::SetOptionsFont(Menu::Font::g_OptionsFont);
 	}

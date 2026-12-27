@@ -1,6 +1,7 @@
 #include "Teleport.hpp"
 
 #include "core/frontend/Notifications.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/SavedLocations.hpp"
 #include "game/backend/Self.hpp"
@@ -28,18 +29,18 @@ namespace YimMenu::Submenus
 
 		if (ImGui::BeginPopupModal("##deletelocation", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove))
 		{
-			ImGui::Text("Are you sure you want to delete %s?", locationToDelete.name);
+			ImGui::Text("%s %s?", TR("Are you sure you want to delete").c_str(), locationToDelete.name.c_str());
 
 			ImGui::Spacing();
 
-			if (ImGui::Button("Yes"))
+			if (ImGui::Button(TR_ID("Yes").c_str()))
 			{
 				SavedLocations::DeleteSavedLocation(category, locationToDelete.name);
 				locationToDelete.name = "";
 				ImGui::CloseCurrentPopup();
 			}
 			ImGui::SameLine();
-			if (ImGui::Button("No"))
+			if (ImGui::Button(TR_ID("No").c_str()))
 			{
 				locationToDelete.name = "";
 				ImGui::CloseCurrentPopup();
@@ -55,7 +56,7 @@ namespace YimMenu::Submenus
 		InputTextWithHint("Location name", "New location", &newLocationName).Draw();
 		ImGui::PopItemWidth();
 
-		if (ImGui::Button("Save current location")) // Button widget still crashes
+		if (ImGui::Button(TR_ID("Save current location").c_str())) // Button widget still crashes
 		{
 			FiberPool::Push([=] {
 				if (newLocationName.empty())
@@ -91,7 +92,7 @@ namespace YimMenu::Submenus
 
 		ImGui::Separator();
 
-		ImGui::Text("Double click to teleport\nShift click to delete");
+		ImGui::TextUnformatted(TR("Double click to teleport\nShift click to delete").c_str());
 
 		ImGui::Spacing();
 
@@ -99,7 +100,7 @@ namespace YimMenu::Submenus
 		InputTextWithHint("##filter", "Search", &filter).Draw();
 
 		ImGui::BeginGroup();
-		ImGui::Text("Categories");
+		ImGui::TextUnformatted(TR("Categories").c_str());
 		if (ImGui::BeginListBox("##categories", {200, -1}))
 		{
 			for (auto& l : SavedLocations::GetAllSavedLocations() | std::ranges::views::keys)
@@ -119,7 +120,7 @@ namespace YimMenu::Submenus
 		ImGui::EndGroup();
 		ImGui::SameLine();
 		ImGui::BeginGroup();
-		ImGui::Text("Locations");
+		ImGui::TextUnformatted(TR("Locations").c_str());
 		if (ImGui::BeginListBox("##saved_locs", {200, -1})) // Need automatic dimensions instead of hard coded
 		{
 			if (SavedLocations::GetAllSavedLocations().find(category) != SavedLocations::GetAllSavedLocations().end())
@@ -156,7 +157,7 @@ namespace YimMenu::Submenus
 						ImGui::BeginTooltip();
 						if (l.name.length() > 27)
 							ImGui::Text(l.name.data());
-						ImGui::Text("Distance: %f", GetDistanceFromLocation(l));
+						ImGui::Text("%s: %.2f", TR("Distance").c_str(), GetDistanceFromLocation(l));
 						ImGui::EndTooltip();
 					}
 				}

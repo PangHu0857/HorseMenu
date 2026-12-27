@@ -2,6 +2,7 @@
 #include "core/commands/Command.hpp"
 #include "core/commands/Commands.hpp"
 #include "core/commands/ListCommand.hpp"
+#include "core/frontend/Translator.hpp"
 #include "core/frontend/widgets/toggle/imgui_toggle.hpp"
 
 namespace YimMenu
@@ -22,39 +23,29 @@ namespace YimMenu
 
 		int current_val = m_Command->GetState();
 		auto& list      = m_Command->GetList();
-		const char* largest_string = "";
-		std::size_t largest_string_len = 0;
 
-		if (!m_SelectedItem.has_value() || !m_ItemWidth.has_value())
+		std::string selectedText;
+		float maxWidth = 80.0f;
+		for (auto& item : list)
 		{
-			for (auto& item : list)
-			{
-				if (item.first == current_val)
-				{
-					m_SelectedItem = item.second;
-				}
-
-				int length = strlen(item.second);
-				if (length > largest_string_len)
-				{
-					largest_string     = item.second;
-					largest_string_len = length;
-				}
-			}
-
-			if (!m_SelectedItem.has_value())
-				m_SelectedItem = "";
-
-			auto size = ImGui::CalcTextSize(largest_string);
-			m_ItemWidth = size.x + 25.0f;
+			auto trItem = TR(item.second);
+			if (item.first == current_val)
+				selectedText = trItem;
+			float w = ImGui::CalcTextSize(trItem.c_str()).x + 30.0f;
+			if (w > maxWidth)
+				maxWidth = w;
 		}
 
-		ImGui::SetNextItemWidth(m_ItemWidth.value());
-		if (ImGui::BeginCombo(m_LabelOverride.value_or(m_Command->GetLabel()).c_str(), m_SelectedItem.value().c_str()))
+		auto comboLabel = m_LabelOverride.has_value()
+		    ? TR_ID(m_LabelOverride.value())
+		    : Translator::TranslateCommandId(m_Command->GetName(), m_Command->GetLabel());
+
+		ImGui::SetNextItemWidth(maxWidth);
+		if (ImGui::BeginCombo(comboLabel.c_str(), selectedText.c_str()))
 		{
 			for (auto& el : list)
 			{
-				if (ImGui::Selectable(el.second, el.first == current_val))
+				if (ImGui::Selectable(TR_ID(el.second).c_str(), el.first == current_val))
 				{
 					current_val = el.first;
 					m_Command->SetState(el.first);
@@ -62,7 +53,6 @@ namespace YimMenu
 
 				if (el.first == current_val)
 				{
-					m_SelectedItem = el.second; // just in case
 					ImGui::SetItemDefaultFocus();
 				}
 			}

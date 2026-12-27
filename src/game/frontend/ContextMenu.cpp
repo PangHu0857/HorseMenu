@@ -3,6 +3,7 @@
 #include "ContextMenus.hpp"
 #include "core/commands/BoolCommand.hpp"
 #include "core/commands/Commands.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/Players.hpp"
 #include "game/pointers/Pointers.hpp"
@@ -172,7 +173,7 @@ namespace YimMenu
 
 		drawList->AddText(ImVec2(screenPos.x, screenPos.y),
 		    ImGui::ColorConvertFloat4ToU32(ImVec4(1, 1, 1, 1)),
-		    operation.m_Name.data());
+		    TR(operation.m_Name).c_str());
 	}
 
 	void ContextMenu::DrawContextMenuImpl()

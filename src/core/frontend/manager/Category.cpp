@@ -1,4 +1,5 @@
 #include "Category.hpp"
+#include "core/frontend/Translator.hpp"
 
 namespace YimMenu
 {
@@ -10,10 +11,7 @@ namespace YimMenu
 
 	int Category::GetLength()
 	{
-		if (m_Length.has_value())
-			return m_Length.value();
-		
-		m_Length = std::max(ImGui::CalcTextSize(m_Name.c_str()).x + 25.0f, 75.0f);
-		return m_Length.value();
+		auto translated = TR(m_Name);
+		return static_cast<int>(std::max(ImGui::CalcTextSize(translated.c_str()).x + 25.0f, 75.0f));
 	}
 }

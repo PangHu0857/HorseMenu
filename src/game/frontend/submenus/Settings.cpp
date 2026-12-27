@@ -3,6 +3,7 @@
 #include "core/commands/Commands.hpp"
 #include "core/commands/HotkeySystem.hpp"
 #include "core/commands/LoopedCommand.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/Self.hpp"
 #include "game/features/Features.hpp"
 #include "game/frontend/items/Items.hpp"
@@ -12,8 +13,8 @@ namespace YimMenu::Submenus
 	// only show actually assigned hotkeys
 	static void Hotkeys()
 	{
-		ImGui::BulletText("Hold the command name clicked to change its hotkey");
-		ImGui::BulletText("Press any registered key to remove");
+		ImGui::BulletText("%s", TR("Hold the command name clicked to change its hotkey").c_str());
+		ImGui::BulletText("%s", TR("Press any registered key to remove").c_str());
 
 		ImGui::Spacing();
 		ImGui::Separator();
@@ -43,6 +44,7 @@ namespace YimMenu::Submenus
 		auto pedEsp            = std::make_shared<Group>("Ped ESP", 10);
 		auto overlay            = std::make_shared<Group>("Overlay");
 		auto context           = std::make_shared<Group>("Context Menu");
+		auto language          = std::make_shared<Group>("Language");
 		auto misc              = std::make_shared<Group>("Misc");
 
 		hotkeys->AddItem(std::make_shared<ImGuiItem>(Hotkeys));
@@ -111,6 +113,11 @@ namespace YimMenu::Submenus
 		scriptEventGroup->AddItem(std::make_shared<BoolCommandItem>("blockstableevents"_J));
 		scriptEventGroup->AddItem(std::make_shared<BoolCommandItem>("blockkickfrommissionlobby"_J));
 
+		language->AddItem(std::make_shared<BoolCommandItem>("chineseui"_J));
+		language->AddItem(std::make_shared<CommandItem>("reloadtranslations"_J));
+		language->AddItem(std::make_shared<CommandItem>("exportmissingtranslations"_J));
+
+		gui->AddItem(language);
 		gui->AddItem(playerEsp);
 		gui->AddItem(pedEsp);
 		gui->AddItem(overlay);

@@ -1,5 +1,6 @@
 #include "Train.hpp"
 
+#include "core/frontend/Translator.hpp"
 #include "game/backend/Self.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/rdr/Natives.hpp"
@@ -19,12 +20,12 @@ namespace YimMenu::Submenus
 		static bool stopsForStations  = false; // Depends on hasConductor
 
 		ImGui::PushID("trains"_J);
-		if (ImGui::BeginCombo("##Preset Model", "Train Model"))
+		if (ImGui::BeginCombo("##Preset Model", TR("Train Model").c_str()))
 		{
 			for (size_t i = 0; i < std::size(Data::g_Trains); ++i)
 			{
 				const auto& train = Data::g_Trains[i];
-				if (ImGui::Selectable(train.name.c_str(), train.model == selectedTrain))
+				if (ImGui::Selectable(TR_ID(train.name).c_str(), train.model == selectedTrain))
 				{
 					selectedTrain = train.model;
 				}
@@ -33,18 +34,18 @@ namespace YimMenu::Submenus
 		}
 
 
-		ImGui::Checkbox("Passengers", &hasPax);
+		ImGui::Checkbox(TR_ID("Passengers").c_str(), &hasPax);
 		ImGui::SameLine();
 
-		ImGui::Checkbox("Conductor", &hasConductor);
+		ImGui::Checkbox(TR_ID("Conductor").c_str(), &hasConductor);
 		ImGui::SameLine();
 
-		ImGui::Checkbox("Warp Into Seat", &warpOnSpawn);
+		ImGui::Checkbox(TR_ID("Warp Into Seat").c_str(), &warpOnSpawn);
 		ImGui::SameLine();
 
-		ImGui::Checkbox("Station Stops", &stopsForStations);
+		ImGui::Checkbox(TR_ID("Station Stops").c_str(), &stopsForStations);
 
-		if (ImGui::Button("Spawn"))
+		if (ImGui::Button(TR_ID("Spawn").c_str()))
 		{
 			if (selectedTrain != 0)
 			{

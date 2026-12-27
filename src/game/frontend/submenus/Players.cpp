@@ -1,5 +1,6 @@
 #include "Players.hpp"
 
+#include "core/frontend/Translator.hpp"
 #include "core/frontend/widgets/imgui_colors.h"
 #include "game/backend/PlayerData.hpp"
 #include "game/backend/Players.hpp"
@@ -106,9 +107,9 @@ namespace YimMenu::Submenus
 			ImGui::SetNextWindowPos(
 			    ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x + offset, ImGui::GetWindowPos().y));
 			ImGui::SetNextWindowSize(ImVec2(320, ImGui::GetWindowSize().y));
-			ImGui::Begin("Player List", nullptr, ImGuiWindowFlags_NoDecoration);
+			ImGui::Begin(TR_ID("Player List").c_str(), nullptr, ImGuiWindowFlags_NoDecoration);
 
-			ImGui::Checkbox("Spectate", &YimMenu::g_Spectating);
+			ImGui::Checkbox(TR_ID("Spectate").c_str(), &YimMenu::g_Spectating);
 			for (auto& [id, player] : sortedPlayers)
 			{
 				std::string display_name = player.GetName();
@@ -156,7 +157,7 @@ namespace YimMenu::Submenus
 						ImGui::PushStyleColor(ImGuiCol_Text, tag.Color);
 						ImGui::Text(("[" + tag.Name + "]").c_str());
 						if (ImGui::IsItemHovered())
-							ImGui::SetTooltip(tag.FullName.c_str());
+							ImGui::SetTooltip("%s", TR(tag.FullName).c_str());
 						ImGui::PopStyleColor();
 					}
 
@@ -175,7 +176,7 @@ namespace YimMenu::Submenus
 					TeleportToPlayer(player);
 				}
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Teleport To Player");
+					ImGui::SetTooltip("%s", TR("Teleport To Player").c_str());
 				ImGui::PopID();
 
 				ImGui::SameLine();
@@ -185,7 +186,7 @@ namespace YimMenu::Submenus
 					BringPlayer(player);
 				}
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Bring Player");
+					ImGui::SetTooltip("%s", TR("Bring Player").c_str());
 				ImGui::PopID();
 
 				ImGui::SameLine();
@@ -195,7 +196,7 @@ namespace YimMenu::Submenus
 					TeleportPlayerToWaypoint(player);
 				}
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Teleport To Waypoint");
+					ImGui::SetTooltip("%s", TR("Teleport To Waypoint").c_str());
 				ImGui::PopID();
 
 				ImGui::SameLine();
@@ -205,7 +206,7 @@ namespace YimMenu::Submenus
 					TeleportPlayerToJail(player);
 				}
 				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Teleport To Jail");
+					ImGui::SetTooltip("%s", TR("Teleport To Jail").c_str());
 				ImGui::PopID();
 
 				ImGui::PopID();

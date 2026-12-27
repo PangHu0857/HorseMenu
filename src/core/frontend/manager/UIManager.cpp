@@ -1,4 +1,5 @@
 #include "UIManager.hpp"
+#include "core/frontend/Translator.hpp"
 
 namespace YimMenu
 {
@@ -23,7 +24,7 @@ namespace YimMenu
 		{
 			for (auto& submenu : m_Submenus)
 			{
-				if (ImGui::Selectable(submenu->m_Name.data(), (submenu == m_ActiveSubmenu)))
+				if (ImGui::Selectable(TR_ID(submenu->m_Name).c_str(), (submenu == m_ActiveSubmenu)))
 				{
 					SetActiveSubmenu(submenu);
 				}

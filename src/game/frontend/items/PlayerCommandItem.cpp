@@ -1,6 +1,7 @@
 #include "Items.hpp"
 #include "game/commands/PlayerCommand.hpp"
 #include "core/commands/Commands.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/Players.hpp"
 
@@ -16,11 +17,14 @@ namespace YimMenu
 	{
 		if (!m_Command)
 		{
-			ImGui::Text("Unknown!");
+			ImGui::TextUnformatted(TR("Unknown!").c_str());
 			return;
 		}
 
-		if (ImGui::Button(m_LabelOverride.has_value() ? m_LabelOverride.value().data() : m_Command->GetLabel().data()))
+		auto label = m_LabelOverride.has_value()
+		    ? TR_ID(m_LabelOverride.value())
+		    : Translator::TranslateCommandId(m_Command->GetName(), m_Command->GetLabel());
+		if (ImGui::Button(label.c_str()))
 		{
 			auto cmd = m_Command; // capture by value to avoid dangling 'this'
 			FiberPool::Push([cmd] {
@@ -29,26 +33,28 @@ namespace YimMenu
 			});
 		}
 
+		auto cmdLabel    = Translator::TranslateCommandLabel(m_Command->GetName(), m_Command->GetLabel());
+		auto windowLabel = std::format("{} {}###hotkey_{}", cmdLabel, TR("Hotkey"), m_Command->GetName());
+
 		if (ImGui::IsItemHovered())
 		{
-			ImGui::SetTooltip(m_Command->GetDescription().data());
+			auto desc = Translator::TranslateCommandDesc(m_Command->GetName(), m_Command->GetDescription());
+			ImGui::SetTooltip("%s", desc.c_str());
 			if (GetAsyncKeyState(VK_SHIFT) & 0x8000)
 			{
-				auto windowLabel = std::format("{} Hotkey", m_Command->GetLabel());
 				ImGui::OpenPopup(windowLabel.c_str());
 			}
 		}
 
-		auto windowLabel = std::format("{} Hotkey", m_Command->GetLabel());
 		ImGui::SetNextWindowSize(ImVec2(500, 120));
 		if (ImGui::BeginPopupModal(windowLabel.c_str(), nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar))
 		{
-			ImGui::BulletText("Hold the command name clicked to change its hotkey");
-			ImGui::BulletText("Press any registered key to remove");
+			ImGui::BulletText("%s", TR("Hold the command name clicked to change its hotkey").c_str());
+			ImGui::BulletText("%s", TR("Press any registered key to remove").c_str());
 			ImGui::Separator();
 			HotkeySetter(m_Command->GetHash()).Draw();
 			ImGui::Spacing();
-			if (ImGui::Button("Close") || ((!ImGui::IsWindowHovered() && !ImGui::IsAnyItemHovered()) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)))
+			if (ImGui::Button(TR_ID("Close").c_str()) || ((!ImGui::IsWindowHovered() && !ImGui::IsAnyItemHovered()) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)))
 				ImGui::CloseCurrentPopup();
 			ImGui::EndPopup();
 		}

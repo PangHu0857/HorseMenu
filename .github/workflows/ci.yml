@@ -1,13 +1,13 @@
 name: CI
 
-on: [ push, pull_request ]
+on: [ push, pull_request, workflow_dispatch ]
 
 jobs:
   ci:
-    runs-on: [ self-hosted, Windows ]
+    runs-on: windows-2022
     name: CI
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Check CMake version
         run: cmake --version
@@ -26,14 +26,17 @@ jobs:
       - name: Check if DLL got built
         run: if (-Not (Test-Path -path "build/Terminus.dll")) {throw 1}
 
-      - name: Rename DLL to Terminus-dev-{GITHUB_SHA}.dll
+      - name: Rename DLL to Terminus-zhTW-{GITHUB_SHA}.dll
         run: |
-          del Terminus-dev-*.dll
-          ren Terminus.dll Terminus-dev-${{github.sha}}.dll
+          Remove-Item -Force -ErrorAction SilentlyContinue Terminus-zhTW-*.dll
+          Copy-Item Terminus.dll "Terminus-zhTW-${{github.sha}}.dll"
         working-directory: build/
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
-          name: binary
-          path: build/Terminus-dev-*.dll
+          name: Terminus-zhTW
+          path: |
+            build/Terminus.dll
+            build/Terminus-zhTW-*.dll
+            zh_TW.json

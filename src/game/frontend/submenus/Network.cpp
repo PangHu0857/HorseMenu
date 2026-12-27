@@ -5,6 +5,7 @@
 #include "core/commands/HotkeySystem.hpp"
 #include "core/commands/LoopedCommand.hpp"
 #include "core/frontend/Notifications.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/PlayerDatabase.hpp"
 #include "game/backend/Players.hpp"
@@ -132,7 +133,7 @@ namespace YimMenu::Submenus
 		database->AddItem(std::make_shared<ImGuiItem>([] {
 			ImGui::SetNextItemWidth(300.f);
 			ImGui::PushID(3);
-			ImGui::InputText("Player Name", search, sizeof(search));
+			ImGui::InputText(TR_ID("Player Name").c_str(), search, sizeof(search));
 			ImGui::PopID();
 
 			if (ImGui::BeginListBox("###players", {180, static_cast<float>(*Pointers.ScreenResY - 400 - 38 * 4)}))
@@ -150,7 +151,7 @@ namespace YimMenu::Submenus
 				}
 				else
 				{
-					ImGui::Text("No Players Found!");
+					ImGui::TextUnformatted(TR("No Players Found!").c_str());
 				}
 
 				ImGui::EndListBox();
@@ -161,23 +162,23 @@ namespace YimMenu::Submenus
 				ImGui::SameLine();
 				if (ImGui::BeginChild("###selected_player", {500, static_cast<float>(*Pointers.ScreenResY - 388 - 38 * 4)}, false, ImGuiWindowFlags_NoBackground))
 				{
-					if (ImGui::InputText("Name", name_buf, sizeof(name_buf)))
+					if (ImGui::InputText(TR_ID("Name").c_str(), name_buf, sizeof(name_buf)))
 					{
 						current_player->name = name_buf;
 						g_PlayerDatabase->Save();
 					}
 
 					if (ImGui::InputScalar("RID", ImGuiDataType_S64, &current_player->rid)
-					    || ImGui::Checkbox("Is Modder", &current_player->is_modder)
-					    || ImGui::Checkbox("Trust", &current_player->trust)
-					    || ImGui::Checkbox("Block Join", &current_player->block_join))
+					    || ImGui::Checkbox(TR_ID("Is Modder").c_str(), &current_player->is_modder)
+					    || ImGui::Checkbox(TR_ID("Trust").c_str(), &current_player->trust)
+					    || ImGui::Checkbox(TR_ID("Block Join").c_str(), &current_player->block_join))
 					{
 						g_PlayerDatabase->Save();
 					}
 
 					if (!current_player->infractions.empty())
 					{
-						ImGui::Text("Infractions");
+						ImGui::TextUnformatted(TR("Infractions").c_str());
 
 						std::unordered_map<int, int /*count*/> count_map;
 
@@ -197,12 +198,12 @@ namespace YimMenu::Submenus
 						}
 					}
 
-					if (ImGui::Button("Delete Player"))
+					if (ImGui::Button(TR_ID("Delete Player").c_str()))
 					{
 						g_PlayerDatabase->RemoveRID(current_player->rid);
 					}
 
-					if (ImGui::Button("Hide Editor"))
+					if (ImGui::Button(TR_ID("Hide Editor").c_str()))
 					{
 						show_player_editor = false;
 						show_new_player    = true;
@@ -214,9 +215,9 @@ namespace YimMenu::Submenus
 			{
 				ImGui::PushID(2);
 				ImGui::NewLine();
-				ImGui::InputText("Player Name", new_player_name_buf, sizeof(new_player_name_buf));
+				ImGui::InputText(TR_ID("Player Name").c_str(), new_player_name_buf, sizeof(new_player_name_buf));
 				ImGui::InputScalar("RID", ImGuiDataType_U64, &new_player_rid);
-				if (ImGui::Button("Add"))
+				if (ImGui::Button(TR_ID("Add").c_str()))
 				{
 					current_player = g_PlayerDatabase->GetOrCreatePlayer(new_player_rid, new_player_name_buf);
 					memset(new_player_name_buf, 0, sizeof(new_player_name_buf));
@@ -229,18 +230,18 @@ namespace YimMenu::Submenus
 		infoSpoofingGroup->AddItem(std::make_shared<ImGuiItem>([=] {
 			static std::map<std::string, std::string> colors = {{"", "None"}, {"~e~", "Red"}, {"~f~", "Off White"}, {"~p~", "White"}, {"~o~", "Yellow"}, {"~q~", "Pure White"}, {"~d~", "Orange"}, {"~m~", "Light Grey"}, {"~t~", "Grey"}, {"~v~", "Black"}, {"~pa~", "Blue"}, {"~t1~", "Purple"}, {"~t2~", "Orange"}, {"~t3~", "Teal"}, {"~t4~", "Light Yellow"}, {"~t5~", "Pink"}, {"~t6~", "Green"}, {"~t7~", "Dark Blue"}};
 			static std::map<const char*, std::string> icons = {{"", "None"}, {(const char*)u8"\u2211", "Rockstar Icon"}};
-			ImGui::Text("Spoofed data will not appear locally, and will only be visible when joining a new session,\n or when a player joins you");
+			ImGui::TextUnformatted(TR("Spoofed data will not appear locally, and will only be visible when joining a new session,\n or when a player joins you").c_str());
 
-			ImGui::Text("Name");
-			ImGui::Checkbox("Spoof Name", &g_SpoofingStorage.spoofName);
+			ImGui::TextUnformatted(TR("Name").c_str());
+			ImGui::Checkbox(TR_ID("Spoof Name").c_str(), &g_SpoofingStorage.spoofName);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Spoof your name");
+				ImGui::SetTooltip("%s", TR("Spoof your name").c_str());
 
-			if (ImGui::BeginCombo("Color Prefix", colors[colorBuf].c_str()))
+			if (ImGui::BeginCombo(TR_ID("Color Prefix").c_str(), TR(colors[colorBuf]).c_str()))
 			{
 				for (auto& [code, translation] : colors)
 				{
-					if (ImGui::Selectable(translation.c_str(), code == colorBuf))
+					if (ImGui::Selectable(TR_ID(translation).c_str(), code == colorBuf))
 					{
 						colorBuf = code;
 					}
@@ -248,11 +249,11 @@ namespace YimMenu::Submenus
 				ImGui::EndCombo();
 			}
 
-			if (ImGui::BeginCombo("Icon Prefix", icons[iconBuf].c_str()))
+			if (ImGui::BeginCombo(TR_ID("Icon Prefix").c_str(), TR(icons[iconBuf]).c_str()))
 			{
 				for (auto& [icon, translation] : icons)
 				{
-					if (ImGui::Selectable(translation.c_str(), icon == iconBuf))
+					if (ImGui::Selectable(TR_ID(translation).c_str(), icon == iconBuf))
 					{
 						iconBuf = icon;
 					}
@@ -261,18 +262,18 @@ namespace YimMenu::Submenus
 			}
 
 			InputTextWithHint("Spoofed Name", "Enter spoofed name", &nameBuf).Draw();
-			if (ImGui::Button("Set Spoofed Name"))
+			if (ImGui::Button(TR_ID("Set Spoofed Name").c_str()))
 			{
 				std::string concatName        = std::string(colorBuf) + std::string(iconBuf) + nameBuf;
 				g_SpoofingStorage.spoofedName = concatName;
 			}
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Update your spoofed name");
+				ImGui::SetTooltip("%s", TR("Update your spoofed name").c_str());
 
-			ImGui::Text("IP Address");
-			ImGui::Checkbox("Spoof IP", &g_SpoofingStorage.spoofIP);
+			ImGui::TextUnformatted(TR("IP Address").c_str());
+			ImGui::Checkbox(TR_ID("Spoof IP").c_str(), &g_SpoofingStorage.spoofIP);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Spoof your IP");
+				ImGui::SetTooltip("%s", TR("Spoof your IP").c_str());
 
 			ImGui::SameLine();
 			if (ImGui::Button("?##rand_ip"))
@@ -284,14 +285,14 @@ namespace YimMenu::Submenus
 					g_SpoofingStorage.spoofedIP[i] = dist(gen);
 			}
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Generate random IP");
+				ImGui::SetTooltip("%s", TR("Generate random IP").c_str());
 
 			ImGui::DragInt4("##ip_fields", g_SpoofingStorage.spoofedIP.data(), 0, 255);
 
-			ImGui::Text("Rockstar ID");
-			ImGui::Checkbox("Spoof RID", &g_SpoofingStorage.spoofRID);
+			ImGui::TextUnformatted(TR("Rockstar ID").c_str());
+			ImGui::Checkbox(TR_ID("Spoof RID").c_str(), &g_SpoofingStorage.spoofRID);
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Spoof your Rockstar ID");
+				ImGui::SetTooltip("%s", TR("Spoof your Rockstar ID").c_str());
 
 			ImGui::SameLine();
 			if (ImGui::Button("?##rand_rid"))
@@ -302,7 +303,7 @@ namespace YimMenu::Submenus
 				g_SpoofingStorage.spoofedRID = static_cast<long long>(dist(gen));
 			}
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Generate random RID");
+				ImGui::SetTooltip("%s", TR("Generate random RID").c_str());
 
 			ImGui::InputScalar("##rockstar_id_input", ImGuiDataType_U64, &g_SpoofingStorage.spoofedRID);
 		}));

@@ -1,6 +1,7 @@
 #include "Voice.hpp"
 #include "core/commands/Commands.hpp"
 #include "core/commands/BoolCommand.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/Players.hpp"
 #include "game/backend/Self.hpp"
@@ -52,8 +53,8 @@ namespace YimMenu::Submenus
 		if (!g_AudioFiles)
 			RefreshAudioFileMap();
 
-		ImGui::Text("Audio Files");
-		ImGui::Text("Note that all files must be encoded with a mono 16 bit 16kHz PCM format");
+		ImGui::TextUnformatted(TR("Audio Files").c_str());
+		ImGui::TextUnformatted(TR("Note that all files must be encoded with a mono 16 bit 16kHz PCM format").c_str());
 		if (ImGui::BeginListBox("##files", {200, -1}))
 		{
 			for (const auto& name : g_AudioFiles.value())
@@ -68,7 +69,7 @@ namespace YimMenu::Submenus
 			ImGui::EndListBox();
 		}
 
-		if (ImGui::Button("Refresh"))
+		if (ImGui::Button(TR_ID("Refresh").c_str()))
 		{
 			RefreshAudioFileMap();
 		}
@@ -76,11 +77,11 @@ namespace YimMenu::Submenus
 
 	void ShowVoiceSpoofingMenu()
 	{
-		auto player_name = Voice::GetSpoofingPlayer().IsValid() ? Voice::GetSpoofingPlayer().GetName() : "Disabled";
+		auto player_name = Voice::GetSpoofingPlayer().IsValid() ? std::string(Voice::GetSpoofingPlayer().GetName()) : TR("Disabled");
 		ImGui::SetNextItemWidth(150);
-		if (ImGui::BeginCombo("Spoof Sender", player_name))
+		if (ImGui::BeginCombo(TR_ID("Spoof Sender").c_str(), player_name.c_str()))
 		{
-			if (ImGui::Selectable("Disabled", !Voice::GetSpoofingPlayer().IsValid()))
+			if (ImGui::Selectable(TR_ID("Disabled").c_str(), !Voice::GetSpoofingPlayer().IsValid()))
 			{
 				Voice::SetSpoofingPlayer(nullptr);
 				FiberPool::Push([] {

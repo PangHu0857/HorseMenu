@@ -5,6 +5,7 @@
 #include "core/commands/Commands.hpp"
 #include "core/commands/HotkeySystem.hpp"
 #include "core/commands/LoopedCommand.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/ScriptMgr.hpp"
 #include "game/backend/Self.hpp"
@@ -32,14 +33,14 @@ namespace YimMenu::Submenus
 		const char* daysOfWeek[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
 		const char* months[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
 
-		std::string dayOfWeekStr = daysOfWeek[dayOfWeek];
-		std::string monthStr     = months[month];
+		std::string dayOfWeekStr = TR(daysOfWeek[dayOfWeek]);
+		std::string monthStr     = TR(months[month]);
 
 		std::string dateString = std::format("{}, {} {}, {}", dayOfWeekStr, monthStr, dayOfMonth, year);
 		std::string time       = std::format("{:02}:{:02}:{:02}", hours, minutes, seconds);
 
-		ImGui::Text("Date: %s", dateString.c_str());
-		ImGui::Text("Time: %s", time.c_str());
+		ImGui::Text("%s: %s", TR("Date").c_str(), dateString.c_str());
+		ImGui::Text("%s: %s", TR("Time").c_str(), time.c_str());
 	}
 
 	World::World() :
@@ -57,17 +58,17 @@ namespace YimMenu::Submenus
 
 			DisplayCurrentDate();
 
-			ImGui::SliderInt("Hour", &hour, 0, 23);
-			ImGui::SliderInt("Minute", &minute, 0, 59);
-			ImGui::SliderInt("Second", &second, 0, 59);
-			ImGui::Checkbox("Freeze", &freeze);
-			if (ImGui::Button("Change Time"))
+			ImGui::SliderInt(TR_ID("Hour").c_str(), &hour, 0, 23);
+			ImGui::SliderInt(TR_ID("Minute").c_str(), &minute, 0, 59);
+			ImGui::SliderInt(TR_ID("Second").c_str(), &second, 0, 59);
+			ImGui::Checkbox(TR_ID("Freeze").c_str(), &freeze);
+			if (ImGui::Button(TR_ID("Change Time").c_str()))
 			{
 				FiberPool::Push([] {
 					ChangeTime(hour, minute, second, 0, freeze);
 				});
 			}
-			if (ImGui::Button("Restore"))
+			if (ImGui::Button(TR_ID("Restore").c_str()))
 			{
 				FiberPool::Push([] {
 					NETWORK::_NETWORK_CLEAR_CLOCK_OVERRIDE_OVERTIME(0);
@@ -78,12 +79,12 @@ namespace YimMenu::Submenus
 
 		weather->AddItem(std::make_shared<ImGuiItem>([] {
 			static const char* current_weather = WeatherTypes[0]; // Default weather
-			if (ImGui::BeginCombo("Weather Types", current_weather))
+			if (ImGui::BeginCombo(TR_ID("Weather Types").c_str(), TR(current_weather).c_str()))
 			{
 				for (auto& weather_type : WeatherTypes)
 				{
 					bool is_selected = (current_weather == weather_type);
-					if (ImGui::Selectable(weather_type, is_selected))
+					if (ImGui::Selectable(TR_ID(weather_type).c_str(), is_selected))
 					{
 						current_weather = weather_type;
 						FiberPool::Push([=] {
@@ -95,7 +96,7 @@ namespace YimMenu::Submenus
 				}
 				ImGui::EndCombo();
 			}
-			if (ImGui::Button("Restore"))
+			if (ImGui::Button(TR_ID("Restore").c_str()))
 			{
 				FiberPool::Push([] {
 					MISC::CLEAR_OVERRIDE_WEATHER();
@@ -109,21 +110,18 @@ namespace YimMenu::Submenus
 
 		auto poolCounter = std::make_shared<ImGuiItem>([] {
 			if (GetPedPool())
-				ImGui::Text("%s",
-				    std::format("Peds: {}/{}", GetPedPool()->m_Size - GetPedPool()->GetNumFreeSlots(), GetPedPool()->m_Size)
-				        .data());
+				ImGui::Text("%s: %d/%d",
+				    TR("Peds").c_str(), GetPedPool()->m_Size - GetPedPool()->GetNumFreeSlots(), GetPedPool()->m_Size);
 			if (GetVehiclePool())
-				ImGui::Text("%s",
-				    std::format("Vehicles: {}/{}",
-				        GetVehiclePool()->m_Size - GetVehiclePool()->GetNumFreeSlots(),
-				        GetVehiclePool()->m_Size)
-				        .data());
+				ImGui::Text("%s: %d/%d",
+				    TR("Vehicles").c_str(),
+				    GetVehiclePool()->m_Size - GetVehiclePool()->GetNumFreeSlots(),
+				    GetVehiclePool()->m_Size);
 			if (GetObjectPool())
-				ImGui::Text("%s",
-				    std::format("Objects: {}/{}",
-				        GetObjectPool()->m_Size - GetObjectPool()->GetNumFreeSlots(),
-				        GetObjectPool()->m_Size)
-				        .data());
+				ImGui::Text("%s: %d/%d",
+				    TR("Objects").c_str(),
+				    GetObjectPool()->m_Size - GetObjectPool()->GetNumFreeSlots(),
+				    GetObjectPool()->m_Size);
 		});
 
 		auto killPeds = std::make_shared<Group>("Kill", 1);

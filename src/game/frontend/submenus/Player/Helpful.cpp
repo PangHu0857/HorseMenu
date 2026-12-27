@@ -1,5 +1,6 @@
 #include "Helpful.hpp"
 #include "core/frontend/Notifications.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/Players.hpp"
 #include "game/rdr/Natives.hpp"
@@ -14,7 +15,7 @@ namespace YimMenu::Submenus
 		menu->AddItem(std::make_shared<PlayerCommandItem>("spawngoldchest"_J));
 		menu->AddItem(std::make_shared<ImGuiItem>([] {
 			// TODO: move, refactor, or remove these
-			if (ImGui::Button("Spawn Bounty Wagon for Player"))
+			if (ImGui::Button(TR_ID("Spawn Bounty Wagon for Player").c_str()))
 			{
 				FiberPool::Push([] {
 					Vector3 coords = ENTITY::GET_ENTITY_COORDS(Players::GetSelected().GetPed().GetHandle(), true, true);
@@ -24,7 +25,7 @@ namespace YimMenu::Submenus
 				});
 			};
 
-			if (ImGui::Button("Spawn Hunting Wagon for Player"))
+			if (ImGui::Button(TR_ID("Spawn Hunting Wagon for Player").c_str()))
 			{
 				FiberPool::Push([] {
 					int id   = Players::GetSelected().GetId();

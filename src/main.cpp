@@ -2,6 +2,7 @@
 #include "core/commands/HotkeySystem.hpp"
 #include "core/filemgr/FileMgr.hpp"
 #include "core/frontend/Notifications.hpp"
+#include "core/frontend/Translator.hpp"
 #include "core/hooking/Hooking.hpp"
 #include "core/memory/ModuleMgr.hpp"
 #include "game/backend/PlayerDatabase.hpp"
@@ -29,6 +30,7 @@ namespace YimMenu
 		g_HotkeySystem.RegisterCommands();
 		SavedLocations::FetchSavedLocations();
 		Settings::Initialize(FileMgr::GetProjectFile("./settings.json"));
+		Translator::Init(FileMgr::GetProjectFile("./zh_TW.json"));
 
 		auto PlayerDatabaseInstance = std::make_unique<PlayerDatabase>();
 
@@ -59,7 +61,7 @@ namespace YimMenu
 		ScriptMgr::AddScript(std::make_unique<Script>(&ContextMenuTick));
 		ScriptMgr::AddScript(std::make_unique<Script>(&MapEditor::Update));
 
-		Notifications::Show("Terminus", "Loaded succesfully", NotificationType::Success);
+		Notifications::Show("Terminus", TR("Loaded succesfully"), NotificationType::Success);
 
 #ifndef NDEBUG
 		LOG(WARNING) << "Debug Build. Switch to RelWithDebInfo or Release build configurations to have a more stable experience.";

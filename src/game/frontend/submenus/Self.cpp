@@ -3,6 +3,7 @@
 #include "core/commands/BoolCommand.hpp"
 #include "core/commands/Commands.hpp"
 #include "core/commands/IntCommand.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/Players.hpp"
 #include "game/backend/ScriptMgr.hpp"
@@ -103,7 +104,7 @@ namespace YimMenu::Submenus
 		InputTextWithHint("Animation", "Enter Animation Name", &g_animName).Draw();
 
 		ImGui::PushID("play_loop");
-		ImGui::Checkbox("Loop", &g_loopAnimation);
+		ImGui::Checkbox(TR_ID("Loop").c_str(), &g_loopAnimation);
 		ImGui::PopID();
 		ImGui::SameLine();
 		// draw as CommandItem so it supports Shift hotkeys
@@ -111,13 +112,13 @@ namespace YimMenu::Submenus
 
 		ImGui::Separator();
 
-		ImGui::Text("Emote Category");
-		if (ImGui::BeginCombo("##Emote Category", Emote::emoteCategories[Emote::selectedEmoteCategoryIndex]))
+		ImGui::TextUnformatted(TR("Emote Category").c_str());
+		if (ImGui::BeginCombo("##Emote Category", TR(Emote::emoteCategories[Emote::selectedEmoteCategoryIndex]).c_str()))
 		{
 			for (int i = 0; i < Emote::numCategories; i++)
 			{
 				bool isSelected = (i == Emote::selectedEmoteCategoryIndex);
-				if (ImGui::Selectable(Emote::emoteCategories[i], isSelected))
+				if (ImGui::Selectable(TR_ID(Emote::emoteCategories[i]).c_str(), isSelected))
 				{
 					Emote::selectedEmoteCategoryIndex = i;
 					Emote::selectedEmoteMemberIndex   = 0;
@@ -130,7 +131,7 @@ namespace YimMenu::Submenus
 			ImGui::EndCombo();
 		}
 
-		ImGui::Text("Emote");
+		ImGui::TextUnformatted(TR("Emote").c_str());
 		if (ImGui::BeginCombo("##Emote",
 		        Emote::emoteCategoryMembers[Emote::selectedEmoteCategoryIndex][Emote::selectedEmoteMemberIndex].name))
 		{
@@ -152,7 +153,7 @@ namespace YimMenu::Submenus
 			ImGui::EndCombo();
 		}
 
-		if (ImGui::Button("Play Emote"))
+		if (ImGui::Button(TR_ID("Play Emote").c_str()))
 		{
 			if (*Pointers.IsSessionStarted)
 			{
@@ -175,7 +176,7 @@ namespace YimMenu::Submenus
 		}
 
 		ImGui::PushID("stop_loop");
-		ImGui::Checkbox("Loop", &g_loopStopAnimation);
+		ImGui::Checkbox(TR_ID("Loop").c_str(), &g_loopStopAnimation);
 		ImGui::PopID();
 		ImGui::SameLine();
 		CommandItem("stopanim"_J, "Stop Animation").Draw();
@@ -224,9 +225,9 @@ namespace YimMenu::Submenus
 
 		static float playerScale = 1;
 		toolsGroup->AddItem(std::make_shared<ImGuiItem>([] {
-			ImGui::Text("Horse Scale");
+			ImGui::TextUnformatted(TR("Player Scale").c_str());
 			ImGui::SetNextItemWidth(100.0f);
-			if (ImGui::InputFloat(" ", &playerScale))
+			if (ImGui::InputFloat("##player_scale", &playerScale))
 				FiberPool::Push([] {
 					YimMenu::Self::GetPed().SetScale(playerScale);
 				});
@@ -271,9 +272,9 @@ namespace YimMenu::Submenus
 		horseGlobalsGroup->AddItem(std::make_shared<CommandItem>("tpmounttoself"_J));
 		static float horseScale = 1;
 		horseGlobalsGroup->AddItem(std::make_shared<ImGuiItem>([] {
-			ImGui::Text("Horse Scale");
+			ImGui::TextUnformatted(TR("Horse Scale").c_str());
 			ImGui::SetNextItemWidth(100.0f);
-			if (ImGui::InputFloat(" ", &horseScale))
+			if (ImGui::InputFloat("##horse_scale", &horseScale))
 				FiberPool::Push([] {
 					YimMenu::Self::GetMount().SetScale(horseScale);
 				});

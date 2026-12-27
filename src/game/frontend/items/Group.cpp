@@ -1,6 +1,7 @@
 #include "Items.hpp"
 #include "core/commands/Command.hpp"
 #include "core/commands/Commands.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/frontend/Menu.hpp"
 
@@ -17,7 +18,7 @@ namespace YimMenu
 		if (!m_Name.empty())
 		{
 			ImGui::PushFont(Menu::Font::g_ChildTitleFont);
-			ImGui::Text(m_Name.c_str());
+			ImGui::TextUnformatted(TR(m_Name).c_str());
 			ImGui::PopFont();
 			ImGui::Separator();
 			ImGui::Spacing();

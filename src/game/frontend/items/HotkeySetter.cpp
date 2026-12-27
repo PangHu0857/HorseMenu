@@ -2,6 +2,7 @@
 #include "core/commands/Command.hpp"
 #include "core/commands/Commands.hpp"
 #include "core/commands/HotkeySystem.hpp"
+#include "core/frontend/Translator.hpp"
 
 namespace YimMenu
 {
@@ -15,12 +16,12 @@ namespace YimMenu
 		auto Command = Commands::GetCommand(m_Id);
 
 		if (!Command)
-			ImGui::Text("Unkown Command");
+			ImGui::TextUnformatted(TR("Unkown Command").c_str());
 		else
 		{
 			auto& link = g_HotkeySystem.m_CommandHotkeys[Command->GetHash()];
 
-			ImGui::Button(Command->GetLabel().data());
+			ImGui::Button(Translator::TranslateCommandId(Command->GetName(), Command->GetLabel()).c_str());
 			link.m_BeingModified = ImGui::IsItemActive();
 
 			if (link.m_BeingModified)
@@ -34,9 +35,9 @@ namespace YimMenu
 				if (link.m_Chain.empty())
 				{
 					if (link.m_BeingModified)
-						ImGui::Text("Press any button...");
+						ImGui::TextUnformatted(TR("Press any button...").c_str());
 					else
-						ImGui::Text("No Hotkey Assigned");
+						ImGui::TextUnformatted(TR("No Hotkey Assigned").c_str());
 				}
 				else
 				{
@@ -57,14 +58,14 @@ namespace YimMenu
 					ImGui::PopItemWidth();
 
 					ImGui::SameLine();
-					if (ImGui::Button("Reassign"))
+					if (ImGui::Button(TR_ID("Reassign").c_str()))
 					{
 						link.m_Chain.clear();
 						link.m_BeingModified = true; // capture next key(s)
 						g_HotkeySystem.MarkHotkeysDirty();
 					}
 					ImGui::SameLine();
-					if (ImGui::Button("Clear"))
+					if (ImGui::Button(TR_ID("Clear").c_str()))
 					{
 						link.m_Chain.clear();
 						g_HotkeySystem.MarkHotkeysDirty();

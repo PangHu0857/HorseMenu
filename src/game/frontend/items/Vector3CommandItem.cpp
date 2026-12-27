@@ -2,6 +2,7 @@
 #include "core/commands/Command.hpp"
 #include "core/commands/Commands.hpp"
 #include "core/commands/Vector3Command.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/SavedLocations.hpp"
 #include "game/backend/Self.hpp"
 
@@ -29,23 +30,23 @@ namespace YimMenu
 		if (Self::GetPed())
 		{
 			ImGui::SameLine();
-			if (ImGui::Button("Current"))
+			if (ImGui::Button(TR_ID("Current").c_str()))
 				m_Command->SetState(Self::GetPed().GetPosition());
 		}
 		ImGui::SameLine();
-		if (ImGui::Button("Saved..."))
+		if (ImGui::Button(TR_ID("Saved...").c_str()))
 			ImGui::OpenPopup("##saved");
 
 		if (ImGui::BeginPopup("##saved", ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize))
 		{
-			ImGui::Text("Click on a location to select it. Add more at Teleport > Saved");
+			ImGui::TextUnformatted(TR("Click on a location to select it. Add more at Teleport > Saved").c_str());
 			InputTextWithHint("##filter", "Search", &m_CurrentFilter).Draw();
 
 			const float max_length = *Pointers.ScreenResY / 3.2;
 
 			// TODO: duplicated code
 			ImGui::BeginGroup();
-			ImGui::Text("Categories");
+			ImGui::TextUnformatted(TR("Categories").c_str());
 
 			if (ImGui::BeginListBox("##categories", {200, max_length}))
 			{
@@ -66,7 +67,7 @@ namespace YimMenu
 			ImGui::EndGroup();
 			ImGui::SameLine();
 			ImGui::BeginGroup();
-			ImGui::Text("Locations");
+			ImGui::TextUnformatted(TR("Locations").c_str());
 			if (ImGui::BeginListBox("##saved_locs", {200, max_length})) 
 			{
 				if (SavedLocations::GetAllSavedLocations().find(m_CurrentCategory) != SavedLocations::GetAllSavedLocations().end())
@@ -100,7 +101,7 @@ namespace YimMenu
 
 			ImGui::EndGroup();
 
-			if (ImGui::Button("Close"))
+			if (ImGui::Button(TR_ID("Close").c_str()))
 			{
 				ImGui::CloseCurrentPopup();
 			}
@@ -108,11 +109,13 @@ namespace YimMenu
 			ImGui::EndPopup();
 		}
 
-		auto& label = m_LabelOverride.has_value() ? m_LabelOverride.value() : m_Command->GetLabel();
+		auto label = m_LabelOverride.has_value()
+		    ? TR(m_LabelOverride.value())
+		    : Translator::TranslateCommandLabel(m_Command->GetName(), m_Command->GetLabel());
 		if (!label.empty())
 		{
 			ImGui::SameLine();
-			ImGui::Text(label.c_str());
+			ImGui::TextUnformatted(label.c_str());
 		}
 
 		ImGui::PopID();

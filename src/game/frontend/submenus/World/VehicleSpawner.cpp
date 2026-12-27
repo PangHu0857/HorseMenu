@@ -1,6 +1,7 @@
 #include "VehicleSpawner.hpp"
 
 #include "core/commands/LoopedCommand.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 #include "game/backend/ScriptMgr.hpp"
 #include "game/features/Features.hpp"
@@ -58,7 +59,7 @@ namespace YimMenu::Submenus
 		InputTextWithHint("##vehmodel", "Vehicle Model", &vehModelBuffer, ImGuiInputTextFlags_CallbackCompletion, nullptr, VehSpawnerInputCallback)
 		    .Draw();
 		if (ImGui::IsItemHovered())
-			ImGui::SetTooltip("Press Tab to auto fill");
+			ImGui::SetTooltip("%s", TR("Press Tab to auto fill").c_str());
 		if (!vehModelBuffer.empty() && !IsVehModelInList(vehModelBuffer))
 		{
 			ImGui::BeginListBox("##vehmodels", ImVec2(250, 100));
@@ -78,7 +79,7 @@ namespace YimMenu::Submenus
 			ImGui::EndListBox();
 		}
 
-		if (ImGui::Button("Spawn"))
+		if (ImGui::Button(TR_ID("Spawn").c_str()))
 		{
 			FiberPool::Push([=] {
 				auto coords    = Self::GetPed().GetPosition();

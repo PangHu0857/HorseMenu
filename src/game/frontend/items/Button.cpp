@@ -1,4 +1,5 @@
 #include "Items.hpp"
+#include "core/frontend/Translator.hpp"
 #include "game/backend/FiberPool.hpp"
 
 namespace YimMenu
@@ -13,7 +14,7 @@ namespace YimMenu
 
 	void Button::Draw()
 	{
-		if (ImGui::Button(m_Name.data(), m_Size))
+		if (ImGui::Button(TR_ID(m_Name).c_str(), m_Size))
 		{
 			if (m_OnClick != nullptr)
 			{
